@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>true</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SimHub.MsiMysticLight\MsiHid185Controller.cs" Link="MsiHid185Controller.cs" />
+    <Compile Include="..\SimHub.MsiMysticLight\MsiMysticLightSettings.cs" Link="MsiMysticLightSettings.cs" />
+    <Compile Include="..\SimHub.MsiMysticLight\RpmColorMapper.cs" Link="RpmColorMapper.cs" />
+  </ItemGroup>
+</Project>

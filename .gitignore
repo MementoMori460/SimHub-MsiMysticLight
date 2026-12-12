@@ -1,0 +1,19 @@
+# Build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.pdb
+*.dll
+*.exe
+
+# Proprietary third-party SDK downloads
+sdk/
+*.zip
+*.pdf
+
+# Logs & OS clutter
+*.log
+Thumbs.db
+.DS_Store
