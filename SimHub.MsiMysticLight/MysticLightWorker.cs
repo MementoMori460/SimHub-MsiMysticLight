@@ -48,7 +48,7 @@ namespace SimHub.MsiMysticLight
 
         // Status exposed to UI / SimHub properties
         private volatile bool _isConnected;
-        private volatile string _statusMessage = "USB HID bağlantısı başlatılıyor...";
+        private volatile string _statusMessage = "Initializing USB HID connection...";
         private volatile int _currentR;
         private volatile int _currentG;
         private volatile int _currentB;
@@ -148,7 +148,7 @@ namespace SimHub.MsiMysticLight
             }
             catch (Exception ex)
             {
-                _statusMessage = $"Beklenmeyen hata: {ex.Message}";
+                _statusMessage = $"Unexpected error: {ex.Message}";
                 LogError("WorkerLoop exception", ex);
             }
             finally
@@ -170,7 +170,7 @@ namespace SimHub.MsiMysticLight
             if (!_hid.Connect(out string err))
             {
                 _isConnected = false;
-                _statusMessage = $"Bağlantı kurulamadı: {err}";
+                _statusMessage = $"Connection failed: {err}";
                 LogWarn(_statusMessage);
                 return;
             }
@@ -198,7 +198,9 @@ namespace SimHub.MsiMysticLight
 
             ResetWriteTracking();
             _isConnected = true;
-            _statusMessage = "Bağlı: MSI MS-7D25 (USB HID Direkt Kontrol)";
+            _statusMessage = string.IsNullOrEmpty(_hid.DevicePidHex)
+                ? "Connected: MSI Mystic Light (Direct USB HID)"
+                : $"Connected: MSI MS-{_hid.DevicePidHex} (Direct USB HID)";
             LogInfo($"{_statusMessage} -> {_hid.DevicePath}");
         }
 

@@ -117,7 +117,7 @@ namespace SimHub.MsiMysticLight
             byte b = worker.CurrentB;
             ColorSwatch.Background = new SolidColorBrush(Color.FromRgb(r, g, b));
             TxtLiveHex.Text = worker.CurrentColorHex;
-            TxtLiveRpm.Text = $"Aktif RPM: {worker.ActiveRpmPercent:0}%";
+            TxtLiveRpm.Text = $"Active RPM: {worker.ActiveRpmPercent:0}%";
         }
 
         private void RefreshZonesListIfChanged(bool force)

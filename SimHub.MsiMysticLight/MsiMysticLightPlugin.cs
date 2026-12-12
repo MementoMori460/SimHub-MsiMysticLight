@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace SimHub.MsiMysticLight
 {
-    [PluginDescription("SimHub RPM verisiyle MSI Mystic Light anakart ışıklarını kontrol eder")]
+    [PluginDescription("Controls MSI Mystic Light motherboard RGB/ARGB LEDs from live SimHub RPM telemetry via direct USB HID")]
     [PluginAuthor("Custom")]
     [PluginName("MSI Mystic Light RPM")]
     public class MsiMysticLightPlugin : IPlugin, IDataPlugin, IWPFSettingsV2

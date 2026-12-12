@@ -88,6 +88,16 @@ Available inside SimHub Dash Studio / NCalc / Available Properties under `MsiMys
 
 ---
 
+## Quick Install (Pre-built Release)
+
+1. Download the latest `SimHub.MsiMysticLight-vX.Y.Z.zip` from **[GitHub Releases](https://github.com/MementoMori460/SimHub-MsiMysticLight/releases/latest)**.
+2. Close **SimHub** completely (including the system tray icon).
+3. Copy `SimHub.MsiMysticLight.dll` into your SimHub installation directory (default: `C:\Program Files (x86)\SimHub\`).
+4. Launch SimHub normally (no Administrator elevation required) and enable **MSI Mystic Light RPM** when prompted.
+5. Open **Additional plugins → MSI Mystic Light RPM** and test immediately with **Test Mode** + **Test RPM (%)**.
+
+---
+
 ## Build, Test & Installation
 
 ### Prerequisites
@@ -130,7 +140,7 @@ Run a live USB HID hardware cycle (`Green → Yellow → Blue → Red → Restor
 1. Close SimHub completely (including the system tray icon).
 2. Run `deploy.bat` (or `powershell -ExecutionPolicy Bypass -File .\deploy.ps1`) to copy `SimHub.MsiMysticLight.dll` into `C:\Program Files (x86)\SimHub\`.
 3. Launch SimHub normally (no Administrator elevation required).
-4. Enable **MSI Mystic Light RPM** when SimHub detects the new plugin, then open **Additional plugins → MSI Mystic Light RPM** and verify with **Test Modu** + **Test RPM (%)**.
+4. Enable **MSI Mystic Light RPM** when SimHub detects the new plugin, then open **Additional plugins → MSI Mystic Light RPM** and verify with **Test Mode** + **Test RPM (%)**.
 
 > **Note on MSI Center:** If you have an animated effect (e.g., Rainbow) actively running in MSI Center → Mystic Light, set Mystic Light to Off or Steady to prevent MSI's background service from overwriting frames.
 

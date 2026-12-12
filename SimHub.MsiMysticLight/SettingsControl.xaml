@@ -13,10 +13,10 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,10,20">
 
-            <!-- 1. Bağlantı ve Durum -->
-            <styles:SHSection Title="BAĞLANTI VE DURUM" ShowSeparator="True">
+            <!-- 1. Connection & Status -->
+            <styles:SHSection Title="CONNECTION &amp; STATUS" ShowSeparator="True">
                 <StackPanel>
-                    <styles:SHToggleCheckbox Content="Eklenti Aktif (Oyun çalışırken anakart ışıklarını RPM'e göre kontrol et)"
+                    <styles:SHToggleCheckbox Content="Enable Plugin (drive motherboard lighting from live RPM telemetry)"
                                              IsChecked="{Binding Enabled, Mode=TwoWay}"
                                              Margin="0,0,0,10" />
 
@@ -27,11 +27,11 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock FontWeight="SemiBold" Text="Donanım Bağlantısı:" Opacity="0.8" />
-                                <TextBlock x:Name="TxtStatus" Text="Başlatılıyor..." TextWrapping="Wrap" Margin="0,3,10,0" />
+                                <TextBlock FontWeight="SemiBold" Text="Hardware Connection:" Opacity="0.8" />
+                                <TextBlock x:Name="TxtStatus" Text="Initializing..." TextWrapping="Wrap" Margin="0,3,10,0" />
                             </StackPanel>
                             <styles:SHButtonSecondary Grid.Column="1"
-                                                      Content="Yeniden Bağlan"
+                                                      Content="Reconnect"
                                                       VerticalAlignment="Center"
                                                       Click="BtnRefresh_Click" />
                         </Grid>
@@ -40,15 +40,15 @@
                     <TextBlock TextWrapping="Wrap"
                                Opacity="0.75"
                                Margin="0,0,0,4"
-                               Text="Not: Doğrudan USB HID kontrolü kullanılır (Yönetici izni gerekmez). MSI Center içinde Mystic Light'ta hareketli bir efekt açıksa çakışmaması için kapalı/sabit modda bırakabilirsiniz." />
+                               Text="Note: Uses direct USB HID control (no Administrator privileges required). If MSI Center Mystic Light has an animated effect running, set it to Off or Steady to avoid conflicts." />
                 </StackPanel>
             </styles:SHSection>
 
-            <!-- 2. Canlı Test -->
-            <styles:SHSection Title="CANLI TEST (OYUN AÇMADAN)" ShowSeparator="True">
+            <!-- 2. Live Test -->
+            <styles:SHSection Title="LIVE TEST (NO GAME REQUIRED)" ShowSeparator="True">
                 <StackPanel>
                     <styles:SHToggleCheckbox x:Name="ChkTestMode"
-                                             Content="Test Modu (SimHub verisi yerine aşağıdaki kaydırıcıyı kullan)"
+                                             Content="Test Mode (use the slider below instead of live SimHub telemetry)"
                                              Checked="TestMode_Changed"
                                              Unchecked="TestMode_Changed"
                                              Margin="0,0,0,8" />
@@ -63,7 +63,7 @@
                                      Margin="0,0,0,10" />
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,4">
-                        <TextBlock Text="Anlık Çıkış Rengi:" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.85" />
+                        <TextBlock Text="Live Output Color:" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.85" />
                         <Border x:Name="ColorSwatch"
                                 Width="56"
                                 Height="24"
@@ -73,24 +73,24 @@
                                 Background="#000000"
                                 Margin="0,0,10,0" />
                         <TextBlock x:Name="TxtLiveHex" Text="#000000" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,16,0" />
-                        <TextBlock x:Name="TxtLiveRpm" Text="Aktif RPM: 0%" VerticalAlignment="Center" Opacity="0.85" />
+                        <TextBlock x:Name="TxtLiveRpm" Text="Active RPM: 0%" VerticalAlignment="Center" Opacity="0.85" />
                     </StackPanel>
                 </StackPanel>
             </styles:SHSection>
 
-            <!-- 3. Kontrol Edilecek LED Bölgeleri -->
-            <styles:SHSection Title="KONTROL EDİLECEK LED BÖLGELERİ" ShowSeparator="True">
+            <!-- 3. Target LED Zones -->
+            <styles:SHSection Title="TARGET LED ZONES" ShowSeparator="True">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <styles:SHButtonSecondary Content="Tüm Anakart (All Sync)"
+                        <styles:SHButtonSecondary Content="All Motherboard (All Sync)"
                                                   Click="BtnSelectMotherboardOnly_Click"
                                                   Margin="0,0,8,0" />
-                        <styles:SHButtonSecondary Content="Tüm Ayrı Portları Seç"
+                        <styles:SHButtonSecondary Content="Select Individual Headers"
                                                   Click="BtnSelectAllZones_Click" />
                     </StackPanel>
 
                     <TextBlock x:Name="TxtNoZones"
-                               Text="Algılanan MSI USB HID bölgesi yok."
+                               Text="No MSI USB HID zones detected."
                                TextWrapping="Wrap"
                                Opacity="0.75"
                                Margin="0,0,0,6" />
@@ -108,54 +108,54 @@
                 </StackPanel>
             </styles:SHSection>
 
-            <!-- 4. RPM Renk Geçişi ve Shift Light Ayarları -->
-            <styles:SHSection Title="RPM RENK GEÇİŞİ VE SHIFT LIGHT AYARLARI" ShowSeparator="True">
+            <!-- 4. RPM Gradient & Shift Light Settings -->
+            <styles:SHSection Title="RPM GRADIENT &amp; SHIFT LIGHT SETTINGS" ShowSeparator="True">
                 <StackPanel>
-                    <TextBlock Text="Renk geçişi: Başlangıç (%40 altı Yeşil) → Orta (Sarı) → Redline (Kırmızı) → Redline üzerinde yanıp sönme."
+                    <TextBlock Text="Color gradient: Start (Green below threshold) → Mid (Yellow) → Redline (Red) → Flashing above Redline."
                                TextWrapping="Wrap"
                                Opacity="0.8"
                                Margin="0,0,0,10" />
 
-                    <ui:TitledSlider Title="Başlangıç Eşiği (Yeşil bitişi %)"
+                    <ui:TitledSlider Title="Start Threshold (Green end %)"
                                      Minimum="0"
                                      Maximum="90"
                                      TickFrequency="1"
                                      IsSnapToTickEnabled="True"
                                      Value="{Binding StartPercent, Mode=TwoWay}" />
 
-                    <ui:TitledSlider Title="Orta Eşik (Sarı tepe noktası %)"
+                    <ui:TitledSlider Title="Mid Threshold (Yellow peak %)"
                                      Minimum="5"
                                      Maximum="95"
                                      TickFrequency="1"
                                      IsSnapToTickEnabled="True"
                                      Value="{Binding MidPercent, Mode=TwoWay}" />
 
-                    <ui:TitledSlider Title="Redline / Shift Light Eşiği (%)"
+                    <ui:TitledSlider Title="Redline / Shift Light Threshold (%)"
                                      Minimum="10"
                                      Maximum="100"
                                      TickFrequency="1"
                                      IsSnapToTickEnabled="True"
                                      Value="{Binding RedlinePercent, Mode=TwoWay}" />
 
-                    <ui:TitledSlider Title="Genel Parlaklık (%)"
+                    <ui:TitledSlider Title="Master Brightness (%)"
                                      Minimum="5"
                                      Maximum="100"
                                      TickFrequency="5"
                                      IsSnapToTickEnabled="True"
                                      Value="{Binding BrightnessPercent, Mode=TwoWay}" />
 
-                    <ui:TitledSlider Title="Güncelleme Hızı (Hz)"
+                    <ui:TitledSlider Title="Update Rate (Hz)"
                                      Minimum="5"
                                      Maximum="60"
                                      TickFrequency="1"
                                      IsSnapToTickEnabled="True"
                                      Value="{Binding UpdateRateHz, Mode=TwoWay}" />
 
-                    <styles:SHToggleCheckbox Content="Redline'da Shift Light Yanıp Sönme (Flaş)"
+                    <styles:SHToggleCheckbox Content="Redline Shift Light Flash"
                                              IsChecked="{Binding RedlineFlashEnabled, Mode=TwoWay}"
                                              Margin="0,8,0,6" />
 
-                    <ui:TitledSlider Title="Yanıp Sönme Hızı (ms)"
+                    <ui:TitledSlider Title="Flash Interval (ms)"
                                      Minimum="40"
                                      Maximum="400"
                                      TickFrequency="10"
@@ -163,13 +163,13 @@
                                      Value="{Binding FlashIntervalMs, Mode=TwoWay}" />
 
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,4" VerticalAlignment="Center">
-                        <TextBlock Text="Oyun Kapalıyken Davranış:" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold" />
+                        <TextBlock Text="When Game Is Not Running:" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold" />
                         <ComboBox x:Name="CmbIdleBehavior"
                                   Width="290"
                                   SelectionChanged="CmbIdleBehavior_SelectionChanged">
-                            <ComboBoxItem Tag="RestoreOriginal" Content="Eski Mystic Light ayarını geri yükle" />
-                            <ComboBoxItem Tag="IdleColor" Content="Sabit bekleme rengi (Mavi)" />
-                            <ComboBoxItem Tag="Off" Content="LED'leri kapat" />
+                            <ComboBoxItem Tag="RestoreOriginal" Content="Restore original Mystic Light state" />
+                            <ComboBoxItem Tag="IdleColor" Content="Static idle color (Blue)" />
+                            <ComboBoxItem Tag="Off" Content="Turn LEDs off" />
                         </ComboBox>
                     </StackPanel>
                 </StackPanel>

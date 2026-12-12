@@ -90,18 +90,19 @@ namespace SimHub.MsiMysticLight
 
         public static readonly IReadOnlyList<HidZoneOption> AllZones = new[]
         {
-            new HidZoneOption(ZoneAllSync, "[Anakart] Tüm Anakart Bölgeleri (All Sync — Önerilen)", isAllSync: true),
-            new HidZoneOption(ZoneJRainbow1, "[Anakart] JRAINBOW1 (5V ARGB Port 1)"),
-            new HidZoneOption(ZoneJRainbow2, "[Anakart] JRAINBOW2 (5V ARGB Port 2)"),
-            new HidZoneOption(ZoneJRgb1, "[Anakart] JRGB1 (12V RGB Port 1)"),
-            new HidZoneOption(ZoneJRgb2, "[Anakart] JRGB2 (12V RGB Port 2)"),
-            new HidZoneOption(ZoneOnboard, "[Anakart] Yerleşik LED'ler (ON_BOARD_LED)")
+            new HidZoneOption(ZoneAllSync, "[Motherboard] All Motherboard Zones (All Sync — Recommended)", isAllSync: true),
+            new HidZoneOption(ZoneJRainbow1, "[Motherboard] JRAINBOW1 (5V ARGB Header 1)"),
+            new HidZoneOption(ZoneJRainbow2, "[Motherboard] JRAINBOW2 (5V ARGB Header 2)"),
+            new HidZoneOption(ZoneJRgb1, "[Motherboard] JRGB1 (12V RGB Header 1)"),
+            new HidZoneOption(ZoneJRgb2, "[Motherboard] JRGB2 (12V RGB Header 2)"),
+            new HidZoneOption(ZoneOnboard, "[Motherboard] Onboard LEDs (ON_BOARD_LED)")
         };
 
         private SafeFileHandle _handle;
         private byte[] _originalReport;
 
         public string DevicePath { get; private set; }
+        public string DevicePidHex { get; private set; }
         public bool IsConnected => _handle != null && !_handle.IsInvalid && !_handle.IsClosed;
 
         public bool Connect(out string error)
@@ -172,7 +173,7 @@ namespace SimHub.MsiMysticLight
 
                     if (candidates.Count == 0)
                     {
-                        error = "MSI Mystic Light USB HID aygıtı (VID_1462) bulunamadı.";
+                        error = "MSI Mystic Light USB HID device (VID_1462) not found.";
                         return false;
                     }
 
@@ -200,13 +201,14 @@ namespace SimHub.MsiMysticLight
                             _handle = h;
                             _originalReport = initial;
                             DevicePath = path;
+                            DevicePidHex = ExtractPidHex(path);
                             return true;
                         }
 
                         h.Dispose();
                     }
 
-                    error = $"MSI HID aygıtı açıldı ancak 185-byte Feature Report (0x52) okunamadı (Win32={Marshal.GetLastWin32Error()}).";
+                    error = $"MSI HID device opened, but failed to read 185-byte Feature Report 0x52 (Win32={Marshal.GetLastWin32Error()}).";
                     return false;
                 }
                 finally
@@ -348,6 +350,17 @@ namespace SimHub.MsiMysticLight
             buf[offset + 8] = colorFlags;
         }
 
+        private static string ExtractPidHex(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            int idx = path.IndexOf("pid_", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0 && idx + 8 <= path.Length)
+            {
+                return path.Substring(idx + 4, 4).ToUpperInvariant();
+            }
+            return null;
+        }
+
         public void Disconnect()
         {
             if (_handle != null)
@@ -356,6 +369,7 @@ namespace SimHub.MsiMysticLight
                 _handle = null;
             }
             DevicePath = null;
+            DevicePidHex = null;
         }
 
         public void Dispose()
