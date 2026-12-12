@@ -11,6 +11,12 @@ Tested on **MSI PRO Z690-A (`MS-7D25`, USB `VID_1462&PID_7D25`)** with **SimHub 
 - [Watch Demo on YouTube](https://www.youtube.com/watch?v=ExA-XgvXSPY)
 - [Direct MP4 Download (`assets/demo.mp4`)](https://github.com/MementoMori460/SimHub-MsiMysticLight/raw/main/assets/demo.mp4)
 
+## Screenshots
+
+![Connection, Live Test, and Target LED Zones](assets/screenshot-connection-zones.png)
+
+![RPM Gradient and Shift Light Settings](assets/screenshot-rpm-settings.png)
+
 ---
 
 ## Features
