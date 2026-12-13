@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using SimHub.MsiMysticLight;
@@ -14,6 +15,11 @@ namespace MysticLightProbe
             if (args.Any(a => string.Equals(a, "--test-mapper", StringComparison.OrdinalIgnoreCase)))
             {
                 return RunMapperTests();
+            }
+
+            if (args.Any(a => string.Equals(a, "--benchmark", StringComparison.OrdinalIgnoreCase)))
+            {
+                return RunBenchmark();
             }
 
             return RunHidTest();
@@ -79,6 +85,119 @@ namespace MysticLightProbe
             }
 
             return restored ? 0 : 3;
+        }
+
+        private static int RunBenchmark()
+        {
+            Console.WriteLine("=== MSI Mystic Light USB HID Benchmark ===");
+            Console.WriteLine($"Logical CPUs: {Environment.ProcessorCount} | Is64BitProcess: {Environment.Is64BitProcess} | OS: {Environment.OSVersion}");
+
+            using var hid = new MsiHid185Controller();
+            if (!hid.Connect(out string error))
+            {
+                Console.WriteLine($"HID Connect FAILED: {error}");
+                return 1;
+            }
+
+            Console.WriteLine($"Device: {hid.DevicePath}");
+            var zones = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                MsiHid185Controller.ZoneAllSync
+            };
+            var settings = new MsiMysticLightSettings();
+
+            try
+            {
+                // Warmup JIT & USB pipeline
+                for (int i = 0; i < 10; i++)
+                {
+                    var c = RpmColorMapper.Compute(40.0 + i * 5.0, false, i * 20L, settings);
+                    hid.ApplyColor(zones, c.R, c.G, c.B, out _);
+                    Thread.Sleep(15);
+                }
+
+                var profiles = new (int TargetHz, int FrameCount)[]
+                {
+                    (20, 100),  // 5s @ 20 Hz
+                    (30, 300),  // 10s @ 30 Hz
+                    (60, 300)   // 5s @ 60 Hz
+                };
+
+                Console.WriteLine();
+                Console.WriteLine("Rate  | Frames | Ok  | Eff Hz | Avg ms | p50 ms | p95 ms | p99 ms | Max ms | CPU ms | 1-Core % | Total CPU % | KB/s");
+                Console.WriteLine("------+--------+-----+--------+--------+--------+--------+--------+--------+--------+----------+-------------+------");
+
+                var proc = Process.GetCurrentProcess();
+                foreach (var p in profiles)
+                {
+                    var latenciesMs = new List<double>(p.FrameCount);
+                    int okCount = 0;
+                    double intervalMs = 1000.0 / p.TargetHz;
+
+                    proc.Refresh();
+                    TimeSpan cpuStart = proc.TotalProcessorTime;
+                    var wallWatch = Stopwatch.StartNew();
+                    var callWatch = new Stopwatch();
+
+                    for (int frame = 0; frame < p.FrameCount; frame++)
+                    {
+                        double rpmPercent = 40.0 + ((frame % 52) * 1.0); // 40%..91% continuous sweep
+                        MappedColor color = RpmColorMapper.Compute(rpmPercent, false, frame * 33L, settings);
+
+                        callWatch.Restart();
+                        bool ok = hid.ApplyColor(zones, color.R, color.G, color.B, out _);
+                        callWatch.Stop();
+
+                        if (ok) okCount++;
+                        latenciesMs.Add(callWatch.Elapsed.TotalMilliseconds);
+
+                        double nextTargetMs = (frame + 1) * intervalMs;
+                        double remainingMs = nextTargetMs - wallWatch.Elapsed.TotalMilliseconds;
+                        if (remainingMs >= 1.0)
+                        {
+                            Thread.Sleep((int)remainingMs);
+                        }
+                    }
+
+                    wallWatch.Stop();
+                    proc.Refresh();
+                    TimeSpan cpuEnd = proc.TotalProcessorTime;
+
+                    double wallMs = wallWatch.Elapsed.TotalMilliseconds;
+                    double cpuMs = (cpuEnd - cpuStart).TotalMilliseconds;
+                    double effHz = p.FrameCount / (wallMs / 1000.0);
+                    double singleCorePct = (cpuMs / wallMs) * 100.0;
+                    double totalCpuPct = (cpuMs / (wallMs * Environment.ProcessorCount)) * 100.0;
+                    double kbps = (okCount * MsiHid185Controller.ReportSize) / 1024.0 / (wallMs / 1000.0);
+
+                    latenciesMs.Sort();
+                    double avgMs = latenciesMs.Average();
+                    double p50Ms = Percentile(latenciesMs, 0.50);
+                    double p95Ms = Percentile(latenciesMs, 0.95);
+                    double p99Ms = Percentile(latenciesMs, 0.99);
+                    double maxMs = latenciesMs[latenciesMs.Count - 1];
+
+                    Console.WriteLine(
+                        $"{p.TargetHz,3}Hz | {p.FrameCount,6} | {okCount,3} | {effHz,6:F1} | {avgMs,6:F3} | {p50Ms,6:F3} | {p95Ms,6:F3} | {p99Ms,6:F3} | {maxMs,6:F3} | {cpuMs,6:F1} | {singleCorePct,7:F2}% | {totalCpuPct,10:F3}% | {kbps,4:F2}");
+                }
+            }
+            finally
+            {
+                bool restored = hid.RestoreOriginal(out int restoreErr);
+                Console.WriteLine();
+                Console.WriteLine($"RestoreOriginal => ok={restored}, win32={restoreErr}");
+            }
+
+            return 0;
+        }
+
+        private static double Percentile(List<double> sorted, double p)
+        {
+            if (sorted.Count == 0) return 0.0;
+            int idx = (int)Math.Ceiling(p * sorted.Count) - 1;
+            if (idx < 0) idx = 0;
+            if (idx >= sorted.Count) idx = sorted.Count - 1;
+            return sorted[idx];
         }
 
         private static void PrintZonesSummary(string title, byte[] buf)

@@ -101,6 +101,45 @@ Available inside SimHub Dash Studio / NCalc / Available Properties under `MsiMys
 
 ---
 
+## Performance & Benchmarks
+
+Unlike vendor RGB suites (`MSI Center` / `LEDKeeper2`) that poll SMBus, watch WMI registry events, or render animations in software on the CPU, this plugin pushes a single 185-byte USB HID Feature Report (`0x52`) straight to the motherboard's onboard RGB MCU. The MCU drives the physical LED headers in hardware.
+
+Measured on **Intel Core i9-12900K** (24 logical CPUs) + **MSI PRO Z690-A (`MS-7D25`)** + **Windows** + **SimHub 9.x**:
+
+### 1. SimHub Telemetry Thread (`DataUpdate`)
+
+From SimHub's own `Performance dump` log on exit (live session, `23,943` telemetry frames):
+
+| Plugin (`DataUpdate`) | Calls | Total Time | Avg / Call |
+| --- | ---: | ---: | ---: |
+| **`SimHub.MsiMysticLight.MsiMysticLightPlugin`** | `23,943` | **`15.053 ms`** | **`0.001 ms`** |
+| `SimHub.Plugins.OutputPlugins.GraphicalDash.GraphicalDashPlugin` | `23,943` | `185.018 ms` | `0.008 ms` |
+| `SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITBSV3Plugin` | `23,943` | `568.320 ms` | `0.024 ms` |
+| `SimHub.Plugins.OutputPlugins.Dash.SerialDashPlugin` | `23,943` | `1,332.108 ms` | `0.056 ms` |
+
+Across multiple sessions (`8,373` to `27,106` frames), `MsiMysticLightPlugin::DataUpdate` consistently measured **`0.000–0.001 ms/call`**.
+
+### 2. Background USB HID Worker (`--benchmark`)
+
+Worst-case continuous RPM sweep (`40% → 91%`, forcing a 185-byte `HidD_SetFeature` write on **every** frame; in normal driving, delta throttling sends **0 packets** when RGB does not change):
+
+| Target Rate | Frames (`All Sync`) | Avg Latency | p95 Latency | Max Latency | Process CPU Time | 1-Core CPU % | Total CPU % | USB Payload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **20 Hz** | 100 (5s) | `0.435 ms` | `0.538 ms` | `0.828 ms` | `0.0 ms` | `0.00%` | `0.000%` | `3.60 KB/s` |
+| **30 Hz** *(default)* | 300 (10s) | `0.445 ms` | `0.531 ms` | `1.874 ms` | `15.6 ms` | `0.16%` | `0.007%` | `5.42 KB/s` |
+| **60 Hz** | 300 (5s) | `0.500 ms` | `0.654 ms` | `15.803 ms` | `15.6 ms` | `0.31%` | `0.013%` | `10.82 KB/s` |
+
+*(Note: Windows `TotalProcessorTime` uses a 15.6 ms timer quantum; 300 sustained writes at 30 Hz or 60 Hz consumed at most a single 15.6 ms CPU quantum.)*
+
+Reproduce on your own hardware:
+
+```powershell
+.\MysticLightProbe\bin\Release\net48\MysticLightProbe.exe --benchmark
+```
+
+---
+
 ## Quick Install (Pre-built Release)
 
 1. Download the latest `SimHub.MsiMysticLight-vX.Y.Z.zip` from **[GitHub Releases](https://github.com/MementoMori460/SimHub-MsiMysticLight/releases/latest)**.
@@ -147,6 +186,12 @@ Run a live USB HID hardware cycle (`Green → Yellow → Blue → Red → Restor
 ```
 
 *(Or double-click `test-hardware.bat`.)*
+
+Run the sustained 20 Hz / 30 Hz / 60 Hz USB HID latency & CPU benchmark:
+
+```powershell
+.\MysticLightProbe\bin\Release\net48\MysticLightProbe.exe --benchmark
+```
 
 ### 3. Deploy to SimHub
 
